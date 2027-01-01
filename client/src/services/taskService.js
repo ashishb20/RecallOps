@@ -10,13 +10,28 @@ export const createTask = async (taskData) => {
 };
 
 // Get all tasks
-export const getAllTasks = async () => {
+export const getAllTasks = async (params = {}) => {
   try {
-    const response = await api.get('/api/tasks');
+    const response = await api.get('/api/tasks', { params });
     return response.data;
   } catch (error) {
     throw error.response?.data || { error: 'Failed to fetch tasks' };
   }
+};
+
+// Fetch every page of tasks so library and analytics derive from complete data.
+// ponytail: capped at 50 pages (5000 cards); add server-side aggregates if the library outgrows that.
+export const getAllTasksComplete = async () => {
+  const limit = 100;
+  const maxPages = 50;
+  const all = [];
+  for (let page = 1; page <= maxPages; page += 1) {
+    const data = await getAllTasks({ page, limit });
+    const batch = data?.tasks || [];
+    all.push(...batch);
+    if (!data?.pagination?.hasNext) break;
+  }
+  return all;
 };
 
 // Get today's reviews

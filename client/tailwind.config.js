@@ -7,19 +7,39 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: {
-          50: '#f0fdfa',
-          100: '#ccfbf1',
-          200: '#99f6e4',
-          300: '#5eead4',
-          400: '#2dd4bf',
-          500: '#14b8a6',
-          600: '#0d9488',
-          700: '#0f766e',
-          800: '#115e59',
-          900: '#134e4a',
-        }
-      }
+        canvas: 'rgb(var(--bg-primary) / <alpha-value>)',
+        sidebar: 'rgb(var(--bg-sidebar) / <alpha-value>)',
+        surface: 'rgb(var(--bg-surface) / <alpha-value>)',
+        raised: 'rgb(var(--bg-elevated) / <alpha-value>)',
+        hover: 'rgb(var(--bg-hover) / <alpha-value>)',
+        line: {
+          DEFAULT: 'rgb(var(--border-subtle) / <alpha-value>)',
+          strong: 'rgb(var(--border-strong) / <alpha-value>)',
+        },
+        ink: {
+          DEFAULT: 'rgb(var(--text-primary) / <alpha-value>)',
+          secondary: 'rgb(var(--text-secondary) / <alpha-value>)',
+          muted: 'rgb(var(--text-muted) / <alpha-value>)',
+        },
+        gold: {
+          DEFAULT: 'rgb(var(--accent-gold) / <alpha-value>)',
+          hover: 'rgb(var(--accent-gold-hover) / <alpha-value>)',
+          ink: 'rgb(var(--accent-gold-ink) / <alpha-value>)',
+        },
+        sage: 'rgb(var(--accent-sage) / <alpha-value>)',
+        blue: 'rgb(var(--accent-blue) / <alpha-value>)',
+        rose: 'rgb(var(--accent-rose) / <alpha-value>)',
+      },
+      fontFamily: {
+        display: ['"Instrument Serif"', 'Georgia', 'serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+      borderRadius: {
+        card: '16px',
+        panel: '18px',
+        control: '10px',
+      },
     },
   },
   plugins: [],

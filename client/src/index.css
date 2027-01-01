@@ -1,55 +1,143 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Global Reset */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+:root {
+  --bg-primary: 9 10 12;
+  --bg-sidebar: 11 13 15;
+  --bg-surface: 16 19 23;
+  --bg-elevated: 21 25 29;
+  --bg-hover: 25 29 34;
+
+  --border-subtle: 37 40 45;
+  --border-strong: 48 52 58;
+
+  --text-primary: 231 229 223;
+  --text-secondary: 146 149 154;
+  --text-muted: 102 107 114;
+
+  --accent-gold: 201 172 104;
+  --accent-gold-hover: 217 188 122;
+  --accent-gold-ink: 28 21 10;
+  --accent-sage: 126 169 148;
+  --accent-blue: 120 149 196;
+  --accent-rose: 193 125 133;
 }
 
-body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer base {
+  html {
+    background-color: rgb(var(--bg-primary));
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: rgb(var(--bg-primary));
+    color: rgb(var(--text-primary));
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  ::selection {
+    background-color: rgb(var(--accent-gold) / 0.28);
+    color: rgb(var(--text-primary));
+  }
+
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent-gold));
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: rgb(var(--bg-primary));
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--border-strong));
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--text-muted));
+  }
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #14b8a6;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #0d9488;
-}
-
-/* Custom Components */
 @layer components {
-  .btn-primary {
-    @apply bg-gradient-to-r from-primary-500 to-primary-600 text-white px-6 py-3 rounded-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-200;
+  .display-title {
+    @apply font-display font-normal tracking-[-0.015em] text-ink;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.18em] text-ink-muted;
+  }
+
+  .panel {
+    @apply rounded-card border border-line bg-surface;
+  }
+
+  .field {
+    @apply w-full rounded-control border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-line-strong focus:outline-none focus-visible:outline-2 focus-visible:outline-gold;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-control px-4 py-2.5 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-gold {
+    @apply btn bg-gold text-gold-ink hover:bg-gold-hover;
   }
 
   .btn-secondary {
-    @apply bg-white text-primary-600 border-2 border-primary-500 px-6 py-3 rounded-lg font-semibold hover:bg-primary-50 transition-all duration-200;
+    @apply btn border border-line bg-transparent text-ink hover:border-line-strong hover:bg-hover;
   }
 
-  .input-field {
-    @apply w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition-all duration-200;
+  .btn-quiet {
+    @apply btn text-ink-secondary hover:bg-hover hover:text-ink;
   }
 
-  .card {
-    @apply bg-white rounded-xl shadow-lg p-6;
+  .icon-button {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-control border border-transparent text-ink-secondary transition-colors duration-150 hover:border-line hover:bg-hover hover:text-ink disabled:opacity-40;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

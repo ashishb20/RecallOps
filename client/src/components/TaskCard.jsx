@@ -1,162 +1,107 @@
-import React from 'react';
+import Icon from './Icon';
+import RevisionTimeline from './RevisionTimeline';
+import { formatShortDate, getDueInfo, isReviewDue } from '../utils/revision';
 
-const TaskCard = ({ task, onMarkReviewed, onDelete, onEdit, isUpcoming = false }) => {
-  // Format dates safely
-  const formatDate = (dateString) => {
-    if (!dateString) return 'Not scheduled';
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
-  };
+const toneStyles = {
+  gold: 'border-gold/30 bg-gold/10 text-gold',
+  sage: 'border-sage/30 bg-sage/10 text-sage',
+  rose: 'border-rose/30 bg-rose/10 text-rose',
+  blue: 'border-blue/30 bg-blue/10 text-blue',
+};
 
-  // Spaced Repetition Logic: Stage colors
-  const getStageColor = (stage) => {
-    const colors = {
-      0: 'bg-red-100 text-red-700 border-red-200',    // New
-      1: 'bg-orange-100 text-orange-700 border-orange-200', // Learning
-      2: 'bg-yellow-100 text-yellow-700 border-yellow-200', // Reviewing
-      3: 'bg-green-100 text-green-700 border-green-200',   // Mastery
-    };
-    return colors[stage] || 'bg-gray-100 text-gray-700';
-  };
+const TaskCard = ({
+  task,
+  onEdit,
+  onDelete,
+  onReview,
+  variant = 'card',
+}) => {
+  const due = getDueInfo(task);
+  const canReview = !task.completed && isReviewDue(task);
+  const tone = toneStyles[due.tone] || toneStyles.blue;
 
-  // Calculate revision dates based on creation date and current task state
-  const getRevisionTimeline = () => {
-    const created = new Date(task.createdAt);
-    const intervals = [1, 4, 7]; // Days 1, 4, and 7
-
-    return intervals.map((days, index) => {
-      // Base projection from creation
-      let date = new Date(created);
-      date.setDate(date.getDate() + days);
-
-      // Determine status
-      const isPast = index < task.reviewStage;
-      const isCurrent = index === task.reviewStage;
-      const isFuture = index > task.reviewStage;
-
-      // Ground truth for the actual next review date
-      if (isCurrent && task.nextReviewDate) {
-        date = new Date(task.nextReviewDate);
-      }
-
-      // Ground truth for the last completed review
-      if (isPast && index === task.reviewStage - 1 && task.lastReviewedAt) {
-        date = new Date(task.lastReviewedAt);
-      }
-
-      return {
-        label: `Rev ${index + 1}`,
-        date: date,
-        isPast,
-        isCurrent,
-        isFuture,
-        dayLabel: `Day ${days}`
-      };
-    });
-  };
-
-  const timeline = getRevisionTimeline();
+  const footerCopy = task.completed
+    ? task.lastReviewedAt
+      ? `Mastered ${formatShortDate(task.lastReviewedAt)}`
+      : 'All reviews complete'
+    : task.nextReviewDate
+      ? `${canReview ? 'Scheduled' : 'Next review'} ${formatShortDate(task.nextReviewDate)}`
+      : 'Not scheduled';
 
   return (
-    <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow duration-200 group">
-      <div className="flex justify-between items-start mb-3">
-        <div className="flex flex-col gap-1">
-          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border self-start ${getStageColor(task.reviewStage)}`}>
-            Stage {task.reviewStage ?? 0}
+    <article
+      className={
+        variant === 'row'
+          ? 'p-5 sm:p-6'
+          : 'panel p-5 transition-colors duration-150 hover:border-line-strong'
+      }
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${tone}`}
+          >
+            {due.label}
+          </span>
+          <span className="inline-flex max-w-full items-center truncate rounded-full border border-line bg-raised px-2.5 py-0.5 text-[11px] text-ink-secondary">
+            {task.category || 'General'}
           </span>
         </div>
 
-        <div className="flex items-center gap-1">
-          {/* Edit Action */}
+        <div className="flex shrink-0 items-center gap-1">
           {onEdit && (
             <button
+              type="button"
               onClick={() => onEdit(task)}
-              className="text-gray-400 hover:text-teal-500 transition-colors opacity-0 group-hover:opacity-100"
-              title="Edit task"
+              className="icon-button h-8 w-8"
+              aria-label={`Edit ${task.title}`}
+              title="Edit card"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-              </svg>
+              <Icon name="edit" size={15} />
             </button>
           )}
-          {/* Delete Action */}
-          <button
-            onClick={() => onDelete(task._id)}
-            className="text-gray-400 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"
-            title="Delete task"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
-          </button>
+          {onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(task._id)}
+              className="icon-button h-8 w-8 hover:text-rose"
+              aria-label={`Delete ${task.title}`}
+              title="Delete card"
+            >
+              <Icon name="trash" size={15} />
+            </button>
+          )}
         </div>
       </div>
 
-      <h3 className="text-lg font-bold text-gray-800 mb-4 leading-tight">
+      <h3 className="mt-3 break-words font-display text-[22px] leading-snug text-ink">
         {task.title}
       </h3>
 
-      {/* Revision Timeline */}
-      <div className="mb-6">
-        <div className="flex justify-between items-center mb-3">
-          <p className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Revision Timeline</p>
-          {isUpcoming && (
-            <div className="text-[9px] text-purple-600 font-bold bg-purple-50 px-2 py-0.5 rounded-full border border-purple-100 uppercase tracking-wider">
-              Upcoming
-            </div>
-          )}
-        </div>
-        <div className="grid grid-cols-3 gap-2">
-          {timeline.map((rev, i) => (
-            <div
-              key={i}
-              className={`flex items-center justify-between p-2 rounded-xl border transition-all duration-300 ${rev.isCurrent
-                  ? 'bg-teal-600 border-teal-700 shadow-lg shadow-teal-100'
-                  : rev.isPast
-                    ? 'bg-gray-50 border-gray-100 opacity-60'
-                    : 'bg-white border-gray-100'
-                }`}
-            >
-              <div className="flex flex-col">
-                <span className={`text-[11px] font-bold leading-tight ${rev.isCurrent ? 'text-white' : 'text-gray-700'
-                  }`}>
-                  {formatDate(rev.date).split(',')[0]}
-                </span>
-                {rev.isCurrent && (
-                  <span className="text-[7px] font-bold text-white/70 uppercase tracking-tighter">Next Review</span>
-                )}
-              </div>
+      {task.description && (
+        <p className="mt-2 line-clamp-2 break-words text-sm leading-relaxed text-ink-secondary">
+          {task.description}
+        </p>
+      )}
 
-              <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold border ${rev.isCurrent
-                  ? 'bg-white/20 border-white/30 text-white'
-                  : rev.isPast
-                    ? 'bg-green-100 border-green-200 text-green-600'
-                    : 'bg-gray-100 border-gray-200 text-gray-400'
-                }`}>
-                {rev.dayLabel.split(' ')[1]}
-              </div>
-            </div>
-          ))}
-        </div>
+      <div className="mt-5">
+        <RevisionTimeline task={task} size="compact" />
       </div>
 
-      <div className="flex items-center justify-end mt-auto">
-        {!isUpcoming ? (
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+        <p className="font-mono text-[11px] text-ink-muted">{footerCopy}</p>
+        {canReview && onReview && (
           <button
-            onClick={() => onMarkReviewed(task._id)}
-            className="bg-teal-600 text-white hover:bg-teal-700 px-6 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 flex items-center gap-2 shadow-md hover:shadow-lg active:scale-95"
+            type="button"
+            onClick={() => onReview(task)}
+            className="btn-gold px-3.5 py-2 text-xs"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
-            Review Now
+            Review now
+            <Icon name="arrowRight" size={14} />
           </button>
-        ) : null}
+        )}
       </div>
-    </div>
+    </article>
   );
 };
 
